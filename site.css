@@ -673,7 +673,7 @@ td.dif{font-weight:700}
 .bxpnl .pinx{position:absolute;top:6px;right:9px;background:none;border:0;color:#7d8ca8;font:inherit;
  font-size:22px;line-height:1;cursor:pointer;padding:2px}
 .bxpnl .pinx:hover{color:#f1f4fa}
-/* 패스 차트 — 비스듬히 내려다본 필드, 다섯 칸 × 깊이 셋, 칸 위에 숫자만(음영 없음). 올리면 테두리. */
+/* 패스 차트 — 비스듬히 내려다본 필드, 다섯 칸 × 깊이 넷, 칸 위에 숫자 + 타깃 수 히트맵(pzh). 올리면 테두리. */
 .bxpnl svg.pch{background:#0b1019}
 .bxpnl svg.pch .pzq{fill:rgba(0,0,0,0);stroke:transparent;stroke-width:2.5;transition:stroke .12s,fill .12s}
 .bxpnl svg.pch .hb.on .pzq,.bxpnl svg.pch .hb.pin .pzq,.bxpnl svg.pch .hb:focus-visible .pzq{

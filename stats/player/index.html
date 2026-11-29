@@ -117,7 +117,7 @@
 .bxpnl .pinx{position:absolute;top:6px;right:9px;background:none;border:0;color:#7d8ca8;font:inherit;
  font-size:22px;line-height:1;cursor:pointer;padding:2px}
 .bxpnl .pinx:hover{color:#f1f4fa}
-/* 패스 차트 — 비스듬히 내려다본 필드, 다섯 칸 × 깊이 셋, 칸 위에 숫자만(음영 없음). 올리면 테두리. */
+/* 패스 차트 — 비스듬히 내려다본 필드, 다섯 칸 × 깊이 넷, 칸 위에 숫자 + 타깃 수 히트맵(pzh). 올리면 테두리. */
 .bxpnl svg.pch{background:#0b1019}
 .bxpnl svg.pch .pzq{fill:rgba(0,0,0,0);stroke:transparent;stroke-width:2.5;transition:stroke .12s,fill .12s}
 .bxpnl svg.pch .hb.on .pzq,.bxpnl svg.pch .hb.pin .pzq,.bxpnl svg.pch .hb:focus-visible .pzq{
@@ -734,8 +734,9 @@ function gapInfo(h){
 }
 
 // ── 쿼터백 — 패스 차트. 박스스코어는 그 경기, 시즌 패널은 시즌 전체. 비스듬히 내려다본 필드를 가로 다섯 칸 ×
-// 깊이 셋으로 나누고 칸 위에 숫자만(성공/시도 · 야드) 올립니다 — 음영 없이(2026-11-21 사용자 "점들을 제외한
-// 필드를 구성하고 … 각 구역 위에 숫자만 뜨게 · 음영 말고"). 칸에 올리면 그 칸 기록과 받은 선수, 누르면 고정.
+// 깊이 넷으로 나누고 칸 위에 숫자(성공/시도 · 야드)를 올립니다(2026-11-21 사용자 "점들을 제외한 필드를
+// 구성하고 … 각 구역 위에 숫자만 뜨게"). 2026-11-29 부터 칸 배경에 타깃 수 히트맵을 옅게 깝니다(pzh).
+// 칸에 올리면 그 칸 기록과 받은 선수, 누르면 고정.
 // 가로 = NFL Pro 구역(해시 사이 · 심 · 넘버 바깥)에 기록지 문장의 좌우(공격 쪽에서 본 왼쪽 · 오른쪽)를
 // 붙인 것. 심인데 문장이 middle(좌우 없음)이면 해시 사이로 넣습니다 — 사용자 "미들이 되어있는건 그냥 비트윈더
 // 해쉬로". 넘버 바깥인데 좌우가 없는 것과 구역·깊이 태그가 없는 것은 미분류.
@@ -794,14 +795,19 @@ function pnlPassMap(){
   // 열 이름 — 필드 맨 위에 옅게(LOS 뒤는 이제 칸이라 비웁니다 — 팀 패스 분석과 같은 자리).
   PZX.forEach(([k,x0,x1])=>{ const [tx,ty]=cpt((x0+x1)/2,35.8);
     o+=`<text x="${f1(tx)}" y="${f1(ty)}" class="pcz" text-anchor="middle">${PZS[k]}</text>`; });
-  // 칸 — 숫자만. 올리면 테두리와 기록, 누르면 고정.
+  // 칸 — 숫자와 타깃 수 히트맵. 올리면 테두리와 기록, 누르면 고정.
+  const hmax=Math.max(1,...Object.values(cells).map(a=>a.length));
   PZY.forEach(([d,y0,y1])=>PZX.forEach(([z,x0,x1])=>{
     const k=z+"|"+d, arr=cells[k]||[], [cx,cy]=cpt((x0+x1)/2,(y0+y1)/2);
     // 성공/시도 · 그 밑에 야드 · TD·INT 가 있으면 한 줄 더(작고 옅게 — 2026-11-21 사용자 "그 밑에 TD-INT 도").
     const cm=arr.filter(r=>+r.cmp), yds=cm.reduce((a,r)=>a+(+r.yds||0),0),
           td=arr.filter(r=>+r.td).length, it=arr.filter(r=>+r.int).length,
           ti=[td?`TD ${td}`:"",it?`INT ${it}`:""].filter(Boolean).join(" · "), dy=ti?-9:0;
-    o+=`<g class="hb${pinH()===k?" pin":""}" data-h="${k}" tabindex="0" role="button">
+    // 히트맵 — 타깃 수가 가장 많은 칸을 기준으로 배경을 옅게 칠합니다(2026-11-29 사용자 "야구 스트라이크존
+    // 히트맵처럼 · 타겟 기준으로 색칠이 배경에 살짝"). 올렸을 때 테두리(pzq)와 따로 둡니다.
+    const ht=arr.length?(.07+.43*arr.length/hmax).toFixed(3):0;
+    o+=`<g class="hb${pinH()===k?" pin":""}" data-h="${k}" tabindex="0" role="button">${
+      ht?`<polygon class="pzh" points="${cQuad(x0,x1,y0,y1)}" fill="rgba(236,84,52,${ht})"/>`:""}
       <polygon class="pzq" points="${cQuad(x0,x1,y0,y1)}"/>`
       +(arr.length?`<text x="${f1(cx)}" y="${f1(cy+3+dy)}" class="pn1" text-anchor="middle">${cm.length}/${arr.length}</text>
         <text x="${f1(cx)}" y="${f1(cy+23+dy)}" class="pn2" text-anchor="middle">${yds}야드</text>${
