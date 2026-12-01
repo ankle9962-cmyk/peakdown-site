@@ -227,9 +227,9 @@ td.tm .pnm:focus-visible{outline:2px solid #4a5f8f;outline-offset:2px;border-rad
 <script src="/player_season_stats.js"></script>
 <script>
 const SEASONS=[1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
-const CATS={"pass": ["패스", "yds", [["att", "시도", "HIGH"], ["cmp", "성공", "HIGH"], ["pct", "성공률", "HIGH", 1], ["ypa", "시도당 야드", "HIGH", 1], ["yds", "야드", "HIGH"], ["td", "TD", "HIGH"], ["int", "INT", "LOW"], ["rat", "레이팅", "HIGH"]]], "rush": ["러닝", "yds", [["att", "시도", "HIGH"], ["yds", "야드", "HIGH"], ["td", "TD", "HIGH"], ["ypc", "시도당", "HIGH"]]], "rec": ["리시빙", "yds", [["tgt", "타깃", "HIGH"], ["rec", "리셉션", "HIGH"], ["yds", "야드", "HIGH"], ["td", "TD", "HIGH"], ["ypr", "리셉션당", "HIGH"]]], "def": ["수비", "tkl", [["tkl", "솔로", "HIGH"], ["ast", "어시스트", "HIGH"], ["sck", "색", "HIGH"], ["tfl", "TFL", "HIGH"], ["prs", "압박", "HIGH"], ["prr", "압박률", "HIGH", 1], ["int", "INT", "HIGH"], ["pd", "PD", "HIGH"], ["ff", "강제펌블", "HIGH"], ["fr", "펌블회수", "HIGH"]]]};
+const CATS={"pass": ["패스", "yds", [["att", "시도", "HIGH"], ["cmp", "성공", "HIGH"], ["pct", "성공률", "HIGH", 1], ["ypa", "시도당 야드", "HIGH", 1], ["yds", "야드", "HIGH"], ["td", "TD", "HIGH"], ["int", "INT", "LOW"], ["rat", "레이팅", "HIGH"]]], "rush": ["러닝", "yds", [["att", "시도", "HIGH"], ["yds", "야드", "HIGH"], ["td", "TD", "HIGH"], ["ypc", "시도당", "HIGH"]]], "rec": ["리시빙", "yds", [["tgt", "타깃", "HIGH"], ["rec", "리셉션", "HIGH"], ["yds", "야드", "HIGH"], ["yac", "YAC", "HIGH"], ["yacr", "리셉션당 YAC", "HIGH", 1], ["td", "TD", "HIGH"], ["ypr", "리셉션당", "HIGH"]]], "def": ["수비", "tkl", [["tkl", "솔로", "HIGH"], ["ast", "어시스트", "HIGH"], ["sck", "색", "HIGH"], ["tfl", "TFL", "HIGH"], ["prs", "압박", "HIGH"], ["prr", "압박률", "HIGH", 1], ["int", "INT", "HIGH"], ["pd", "PD", "HIGH"], ["ff", "강제펌블", "HIGH"], ["fr", "펌블회수", "HIGH"]]]};
 const UNIT={"pass": "시도", "rush": "시도", "rec": "리셉션", "def": "경기"};
-const SFIL={"pass": [["qa", "대형", [["", "전체"], ["SHOTGUN", "샷건"], ["UNDER_CENTER", "언더센터"], ["PISTOL", "피스톨"]]], ["pa", "플레이액션", [["", "전체"], ["1", "있음"], ["0", "없음"]]], ["pr", "압박", [["", "전체"], ["1", "받음"], ["0", "안 받음"]]], ["bl", "블리츠", [["", "전체"], ["1", "있음"], ["0", "없음"]]], ["tt", "타이밍", [["", "전체"], ["QUICK", "퀵 패스"], ["LONG", "레이트 패스"]]], ["ad", "패스 거리", [["", "전체"], ["L", "LOS 뒤"], ["S", "1~9"], ["I", "10~19"], ["D", "20+"]]]], "rush": [["qa", "대형", [["", "전체"], ["UNDER_CENTER", "언더센터"], ["SHOTGUN|PISTOL", "샷건"]]], ["bx", "박스", [["", "전체"], ["LIGHT", "라이트"], ["NEUTRAL", "보통"], ["STACKED", "헤비"]]]], "rec": [["al", "정렬", [["", "전체"], ["WIDE", "와이드"], ["SLOT", "슬롯"], ["TIGHT", "타이트"], ["BACKFIELD", "백필드"]]], ["pr", "압박", [["", "전체"], ["1", "받음"], ["0", "안 받음"]]], ["cv", "커버리지", [["", "전체"], ["PRESS", "프레스"], ["OFF", "오프"]]]]};
+const SFIL={"pass": [["qa", "대형", [["", "전체"], ["SHOTGUN", "샷건"], ["UNDER_CENTER", "언더센터"], ["PISTOL", "피스톨"]]], ["pa", "플레이액션", [["", "전체"], ["1", "있음"], ["0", "없음"]]], ["pr", "압박", [["", "전체"], ["1", "받음"], ["0", "안 받음"]]], ["bl", "블리츠", [["", "전체"], ["1", "있음"], ["0", "없음"]]], ["tt", "타이밍", [["", "전체"], ["QUICK", "퀵 패스"], ["LONG", "레이트 패스"]]], ["ad", "패스 거리", [["", "전체"], ["L", "LOS 뒤"], ["S", "1~9"], ["I", "10~19"], ["D", "20+"]]]], "rush": [["qa", "대형", [["", "전체"], ["UNDER_CENTER", "언더센터"], ["SHOTGUN|PISTOL", "샷건"]]], ["bx", "박스", [["", "전체"], ["LIGHT", "라이트"], ["NEUTRAL", "보통"], ["STACKED", "헤비"]]]], "rec": [["al", "정렬", [["", "전체"], ["WIDE", "와이드"], ["SLOT", "슬롯"], ["TIGHT", "타이트"], ["BACKFIELD", "백필드"]]], ["pr", "압박", [["", "전체"], ["1", "받음"], ["0", "안 받음"]]], ["cv", "커버리지", [["", "전체"], ["PRESS", "프레스"], ["OFF", "오프"]]], ["z", "받는 곳", [["", "전체"], ["OL|OR", "넘버 바깥"], ["ML|MR", "심"], ["H", "해시 사이"]]], ["ad", "거리", [["", "전체"], ["L", "LOS 뒤"], ["S", "1~9"], ["I", "10~19"], ["D", "20+"]]]]};
 const P=(typeof window.PLAYER_SEASON!=="undefined")?window.PLAYER_SEASON:null;
 </script>
 <script>
@@ -243,7 +243,7 @@ function pjson(url){
   return PJC.get(url);
 }
 // 필터 칸 — content_render.PANEL_FILTERS 를 빌드가 그대로 넣습니다(순위 조합 열쇠와 한 벌).
-const PFIL={"rec":[["al","정렬",[["","전체"],["WIDE","와이드"],["SLOT","슬롯"],["TIGHT","타이트"],["BACKFIELD","백필드"]]],["pr","압박",[["","전체"],["1","받음"],["0","안 받음"]]],["cv","커버리지",[["","전체"],["PRESS","프레스"],["OFF","오프"]]]],"rush":[["qa","대형",[["","전체"],["UNDER_CENTER","언더센터"],["SHOTGUN|PISTOL","샷건"]]],["bx","박스",[["","전체"],["LIGHT","라이트"],["NEUTRAL","보통"],["STACKED","헤비"]]]],"qb":[["qa","대형",[["","전체"],["SHOTGUN","샷건"],["UNDER_CENTER","언더센터"],["PISTOL","피스톨"]]],["pa","플레이액션",[["","전체"],["1","있음"],["0","없음"]]],["pr","압박",[["","전체"],["1","받음"],["0","안 받음"]]],["bl","블리츠",[["","전체"],["1","있음"],["0","없음"]]],["tt","타이밍",[["","전체"],["QUICK","퀵 패스"],["LONG","레이트 패스"]]],["ad","패스 거리",[["","전체"],["L","LOS 뒤"],["S","1~9"],["I","10~19"],["D","20+"]]]]};
+const PFIL={"rec":[["al","정렬",[["","전체"],["WIDE","와이드"],["SLOT","슬롯"],["TIGHT","타이트"],["BACKFIELD","백필드"]]],["pr","압박",[["","전체"],["1","받음"],["0","안 받음"]]],["cv","커버리지",[["","전체"],["PRESS","프레스"],["OFF","오프"]]],["z","받는 곳",[["","전체"],["OL|OR","넘버 바깥"],["ML|MR","심"],["H","해시 사이"]]],["ad","거리",[["","전체"],["L","LOS 뒤"],["S","1~9"],["I","10~19"],["D","20+"]]]],"rush":[["qa","대형",[["","전체"],["UNDER_CENTER","언더센터"],["SHOTGUN|PISTOL","샷건"]]],["bx","박스",[["","전체"],["LIGHT","라이트"],["NEUTRAL","보통"],["STACKED","헤비"]]]],"qb":[["qa","대형",[["","전체"],["SHOTGUN","샷건"],["UNDER_CENTER","언더센터"],["PISTOL","피스톨"]]],["pa","플레이액션",[["","전체"],["1","있음"],["0","없음"]]],["pr","압박",[["","전체"],["1","받음"],["0","안 받음"]]],["bl","블리츠",[["","전체"],["1","있음"],["0","없음"]]],["tt","타이밍",[["","전체"],["QUICK","퀵 패스"],["LONG","레이트 패스"]]],["ad","패스 거리",[["","전체"],["L","LOS 뒤"],["S","1~9"],["I","10~19"],["D","20+"]]]]};
 const panelIndex=()=>pjson("/panels/index.json");
 // 그 경기 박스의 선수 줄 — 패널 목록에 있는 선수(그 종류)만 누를 수 있게 하고,
 // 수비 확장 열(압박·미스드 태클)이 있으면 예전 표와 바꿔 끼웁니다.
@@ -367,7 +367,9 @@ const PAGG={
     const t=L.filter(p=>+p.tgt), c=t.filter(p=>+p.cmp), air=t.filter(p=>p.air!=null&&p.air!==""),
           sep=t.filter(p=>p.sep);
     const al={}; for(const k in ALN) al[k]=L.filter(p=>p.al===k).length;
+    const yc=c.filter(p=>p.yac!=null&&p.yac!==""), yac=yc.reduce((a,p)=>a+(+p.yac),0);
     return {tgt:t.length, cmp:c.length, yds:c.reduce((a,p)=>a+(+p.yds||0),0),
+      yac:yc.length?yac:null, yacr:yc.length?yac/yc.length:null,
       adot:air.length?air.reduce((a,p)=>a+(+p.air),0)/air.length:null,
       td:c.filter(p=>+p.td).length, open:sep.filter(p=>p.sep==="OPEN").length, sepN:sep.length, al};
   },
@@ -390,7 +392,8 @@ const PAGG={
 };
 // 표 — [머리] 또는 [이름, 키, 소수, 꼬리] · 꼬리 "%" 는 단위, "pfr" 은 경기 단위 PFR 값(필터 무관).
 const PROW={
-  rec:[["리시빙"],["타겟","tgt"],["캐치","cmp"],["리시빙 야드","yds"],["타겟당 에어야드","adot",1],
+  rec:[["리시빙"],["타겟","tgt"],["캐치","cmp"],["리시빙 야드","yds"],["YAC","yac"],["리셉션당 YAC","yacr",1],
+       ["타겟당 에어야드","adot",1],
        ["리시빙 TD","td"],["세퍼레이션 OPEN","open",0,"sep"],["브레이크 태클","btk",0,"pfr"],
        ["정렬별 스냅","패스 플레이"],["와이드","al.WIDE"],["슬롯","al.SLOT"],["타이트","al.TIGHT"],["백필드","al.BACKFIELD"]],
   rush:[["러싱"],["러닝 시도","att"],["러닝 야드","yds"],["시도당 야드","ypc",1],["성공률","succ",1,"%"],
@@ -907,9 +910,11 @@ const QAGG={
   rush:{zero:()=>({att:0,yds:0,td:0}),
     add(a,r,c){ a.att++; a.yds+=(+r[c.yds]||0); if(+r[c.td]) a.td++; },
     out(a){ return {att:a.att,yds:a.yds,td:a.td,ypc:a.att?Math.round(a.yds/a.att*100)/100:null}; }},
-  rec:{zero:()=>({tgt:0,rec:0,yds:0,td:0}),
-    add(a,r,c){ a.tgt++; if(+r[c.cmp]){ a.rec++; a.yds+=(+r[c.yds]||0); if(+r[c.td]) a.td++; } },
-    out(a){ return {tgt:a.tgt,rec:a.rec,yds:a.yds,td:a.td,ypr:a.rec?Math.round(a.yds/a.rec*100)/100:null}; }},
+  rec:{zero:()=>({tgt:0,rec:0,yds:0,td:0,yac:0,yn:0}),
+    add(a,r,c){ a.tgt++; if(+r[c.cmp]){ a.rec++; a.yds+=(+r[c.yds]||0); if(+r[c.td]) a.td++;
+      const y=r[c.yac]; if(y!=null&&y!==""){ a.yac+=(+y); a.yn++; } } },
+    out(a){ return {tgt:a.tgt,rec:a.rec,yds:a.yds,td:a.td,yac:a.yn?a.yac:null,yacr:r1(a.yac,a.yn),
+      ypr:a.rec?Math.round(a.yds/a.rec*100)/100:null}; }},
 };
 // 조건을 건 줄 — 자격 선수 줄(base)마다 워크북 값으로 바꿉니다. 그 선수가 워크북에 없으면 —.
 function qRows(base,D){
