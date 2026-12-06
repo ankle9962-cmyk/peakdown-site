@@ -247,7 +247,7 @@ function pTable(idx,sec,alt){
   const cell=(r,c)=>c[1].slice(0,2)==="x:"
     ? `<span class="ptd" data-x="${esc(c[1].slice(2))}" data-n="${esc(r.n)}">—</span>`
     : `<span class="ptd">${esc(pval(r.v[c[1]]))}</span>`;
-  const body=rows.map(r=>`<div class="ptr" data-pn="${esc(r.n)}" data-pk="${esc(sec[4]||"")}">`
+  const body=rows.map(r=>`<div class="ptr" data-pn="${esc(r.n)}" data-eid="${esc(r.id||"")}" data-pk="${esc(sec[4]||"")}">`
     + `<span class="pnm">${esc(r.n)}</span>`
     + cols.map(c=>cell(r,c)).join("")
     + `</div>`).join("");
@@ -417,10 +417,21 @@ function boxPanels(root){
     return pjson(`/panels/${encodeURIComponent(yr)}/g_${encodeURIComponent(gid)}.json`);
   }).then(ix=>{
     if(!ix||!bx.isConnected) return;
+    // 이름 열쇠 찾기 — 같은 이름 → ESPN id(ix.e) → 접미사(Jr.·III …)·점을 뗀 이름.
+    // 화면이 ESPN 실시간 응답으로 박스를 그리면 표시 이름이 구운 때와 다를 수 있습니다.
+    const nrm=s=>String(s||"").toLowerCase().replace(/[.'’]/g,"")
+      .replace(/\s+(jr|sr|ii|iii|iv|v)$/,"").replace(/\s+/g," ").trim();
     bx.querySelectorAll(".pteam[data-pt]").forEach(tm=>{
-      const ab=tm.dataset.pt, who=(ix.t||{})[ab]||{}, xs=(ix.x||{})[ab];
+      const ab=tm.dataset.pt, who=(ix.t||{})[ab]||{}, xs=(ix.x||{})[ab], eid=(ix.e||{})[ab]||{};
+      const byN={};
+      for(const k of Object.keys(who).concat(Object.keys(xs||{}))) byN[nrm(k)]=k;
+      const key=r=>{
+        const pn=r.dataset.pn||"";
+        if(pn in who||(xs&&pn in xs)) return pn;
+        return eid[r.dataset.eid||""]||byN[nrm(pn)]||pn;
+      };
       tm.querySelectorAll(".ptr[data-pk]").forEach(r=>{
-        const e=who[r.dataset.pn];
+        const e=who[key(r)];
         if(!e||!String(e[1]||"").split(" ").includes(r.dataset.pk)) return;
         r.classList.add("clk"); r.dataset.id=e[0];
         r.setAttribute("role","button"); r.tabIndex=0;
@@ -428,7 +439,7 @@ function boxPanels(root){
       const alt=xs&&tm.querySelector(".ptbl.pxalt");
       if(alt){
         alt.querySelectorAll("[data-x]").forEach(c=>{
-          const v=(xs[c.dataset.n]||{})[c.dataset.x];
+          const r=c.closest(".ptr"), v=(xs[r?key(r):c.dataset.n]||{})[c.dataset.x];
           c.textContent=v==null?"—":String(v);
         });
         tm.querySelectorAll(".ptbl.pxbase").forEach(b=>b.hidden=true);
