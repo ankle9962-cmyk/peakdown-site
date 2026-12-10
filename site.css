@@ -154,6 +154,13 @@ td .rk.hot{color:var(--hot)}
 .yt-play::after{content:"";position:absolute;left:22px;top:12px;border-left:15px solid #fff;
  border-top:8px solid transparent;border-bottom:8px solid transparent}
 .yt-poster:hover .yt-play,.yt-poster:focus-visible .yt-play{background:#cc1f1a}
+/* X 게시물 — widgets.js 가 그리는 카드(최대 550px)를 가운데에. 카드가 뜨기 전·스크립트가
+   막혔을 때는 작은 "X에서 보기" 링크만 보입니다. */
+.xpost{display:flex;flex-direction:column;align-items:center;margin:0 0 1em}
+.xpost .twitter-tweet{margin:0 auto!important}
+.xpost-link{display:inline-block;border:1px solid var(--line);border-radius:999px;
+ padding:5px 14px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none}
+.xpost-link:hover,.xpost-link:focus-visible{border-color:#7ea8ff;color:#7ea8ff}
 .yterr{display:inline-block;background:rgba(255,77,79,.10);color:var(--hot);
  border:1px solid rgba(255,77,79,.35);border-radius:6px;padding:2px 8px;
  font-size:13px;font-weight:600}
