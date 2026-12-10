@@ -68,6 +68,15 @@ function xLoad(){
   });
   return X_LOAD;
 }
+// X 카드는 550px 을 넘지 못합니다 — 칸이 더 넓으면 카드째 확대해서 유튜브 임베드와
+// 같은 폭으로 맞춥니다(zoom 은 iframe 속까지 함께 키우고 높이도 따라갑니다).
+var X_RO=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>xFit(e.target))):null;
+function xFit(el){
+  const c=el.querySelector(".twitter-tweet");
+  if(!c) return;
+  const z=Math.max(1,Math.min(1.6,el.clientWidth/550));
+  c.style.zoom=z>1.01?z.toFixed(3):"";
+}
 function xActivate(root){
   const xs=[...(root||document).querySelectorAll(".xpost[data-x-id]:not([data-x-on])")];
   if(!xs.length) return;
@@ -75,7 +84,8 @@ function xActivate(root){
   xLoad().then(tw=>xs.forEach(el=>{
     tw.widgets.createTweet(el.getAttribute("data-x-id"),el,
       {theme:"dark",dnt:true,conversation:"none",align:"center"})
-    .then(n=>{ if(n){ const a=el.querySelector(".xpost-link"); if(a) a.remove(); } });
+    .then(n=>{ if(n){ const a=el.querySelector(".xpost-link"); if(a) a.remove();
+      xFit(el); if(X_RO) X_RO.observe(el); } });
   })).catch(()=>{});
 }
 function ytActivate(root){

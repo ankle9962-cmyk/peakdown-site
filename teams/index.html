@@ -854,7 +854,8 @@ html.fit .bar{justify-content:center}
 .yt-play::after{content:"";position:absolute;left:22px;top:12px;border-left:15px solid #fff;
  border-top:8px solid transparent;border-bottom:8px solid transparent}
 .yt-poster:hover .yt-play,.yt-poster:focus-visible .yt-play{background:#cc1f1a}
-/* X 게시물 — widgets.js 가 그리는 카드(최대 550px)를 가운데에. 카드가 뜨기 전·스크립트가
+/* X 게시물 — widgets.js 가 그리는 카드(최대 550px)를 가운데에 두고, 칸이 더 넓으면
+   YT_JS 의 xFit 이 확대해 유튜브 임베드와 폭을 맞춥니다. 카드가 뜨기 전·스크립트가
    막혔을 때는 작은 "X에서 보기" 링크만 보입니다. */
 .xpost{display:flex;flex-direction:column;align-items:center;margin:0 0 1em}
 .xpost .twitter-tweet{margin:0 auto!important}
@@ -1287,6 +1288,15 @@ function xLoad(){
   });
   return X_LOAD;
 }
+// X 카드는 550px 을 넘지 못합니다 — 칸이 더 넓으면 카드째 확대해서 유튜브 임베드와
+// 같은 폭으로 맞춥니다(zoom 은 iframe 속까지 함께 키우고 높이도 따라갑니다).
+var X_RO=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>xFit(e.target))):null;
+function xFit(el){
+  const c=el.querySelector(".twitter-tweet");
+  if(!c) return;
+  const z=Math.max(1,Math.min(1.6,el.clientWidth/550));
+  c.style.zoom=z>1.01?z.toFixed(3):"";
+}
 function xActivate(root){
   const xs=[...(root||document).querySelectorAll(".xpost[data-x-id]:not([data-x-on])")];
   if(!xs.length) return;
@@ -1294,7 +1304,8 @@ function xActivate(root){
   xLoad().then(tw=>xs.forEach(el=>{
     tw.widgets.createTweet(el.getAttribute("data-x-id"),el,
       {theme:"dark",dnt:true,conversation:"none",align:"center"})
-    .then(n=>{ if(n){ const a=el.querySelector(".xpost-link"); if(a) a.remove(); } });
+    .then(n=>{ if(n){ const a=el.querySelector(".xpost-link"); if(a) a.remove();
+      xFit(el); if(X_RO) X_RO.observe(el); } });
   })).catch(()=>{});
 }
 function ytActivate(root){

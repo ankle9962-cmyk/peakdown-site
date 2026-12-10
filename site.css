@@ -154,7 +154,8 @@ td .rk.hot{color:var(--hot)}
 .yt-play::after{content:"";position:absolute;left:22px;top:12px;border-left:15px solid #fff;
  border-top:8px solid transparent;border-bottom:8px solid transparent}
 .yt-poster:hover .yt-play,.yt-poster:focus-visible .yt-play{background:#cc1f1a}
-/* X 게시물 — widgets.js 가 그리는 카드(최대 550px)를 가운데에. 카드가 뜨기 전·스크립트가
+/* X 게시물 — widgets.js 가 그리는 카드(최대 550px)를 가운데에 두고, 칸이 더 넓으면
+   YT_JS 의 xFit 이 확대해 유튜브 임베드와 폭을 맞춥니다. 카드가 뜨기 전·스크립트가
    막혔을 때는 작은 "X에서 보기" 링크만 보입니다. */
 .xpost{display:flex;flex-direction:column;align-items:center;margin:0 0 1em}
 .xpost .twitter-tweet{margin:0 auto!important}
