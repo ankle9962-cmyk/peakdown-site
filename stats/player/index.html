@@ -240,8 +240,15 @@ const P=(typeof window.PLAYER_SEASON!=="undefined")?window.PLAYER_SEASON:null;
 // 멈춥니다. 밖으로는 panelOpen·boxPanels·panelIndex 세 이름만 냅니다.
 (()=>{
 const PJC=new Map();
+// 못 받은 건 담아 두지 않습니다 — 배포 중 잠깐 끊긴 한 번 때문에 새로고침 전까지 그 선수가
+// 계속 "자료 없음"으로 나왔습니다(2026-12-13 재규어스 13주차 로렌스). 한 번 더 받아 보고,
+// 그래도 안 되면 다음에 누를 때 다시 받습니다.
+function pget(url,again){
+  return fetch(url,again?{cache:"reload"}:undefined).then(r=>r.ok?r.json():null).catch(()=>null)
+    .then(j=>j!=null||again?j:new Promise(ok=>setTimeout(ok,700)).then(()=>pget(url,true)));
+}
 function pjson(url){
-  if(!PJC.has(url)) PJC.set(url,fetch(url).then(r=>r.ok?r.json():null).catch(()=>null));
+  if(!PJC.has(url)) PJC.set(url,pget(url).then(j=>{ if(j==null) PJC.delete(url); return j; }));
   return PJC.get(url);
 }
 // 필터 칸 — content_render.PANEL_FILTERS 를 빌드가 그대로 넣습니다(순위 조합 열쇠와 한 벌).
