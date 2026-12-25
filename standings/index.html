@@ -273,6 +273,8 @@ function drawPO(y){
 let HEXP=null;
 const hexData=()=>HEXP||(HEXP=fetch("/team_hex.json").then(r=>r.ok?r.json():null).catch(()=>null));
 const pov=document.getElementById("pov"), poin=document.getElementById("poin");
+// 팀 이름 → 팀별 자료(보드)의 그 팀 · 이 시즌 · 로스터 탭. 약어는 보드와 같은 nflverse 쪽입니다.
+const teamPage=t=>`/teams/#team=${encodeURIComponent(t)}&season=${encodeURIComponent(PO.y)}&tab=roster`;
 async function openTeam(t){
   const r=poRow(t); if(!r) return;
   const where=r.s<=4?`${r.cf} ${r.s}번 시드`:r.s<=7?`${r.cf} ${r.s}번 시드 · 와일드카드`:r.cl==="e"?"탈락":`${r.cf} ${r.s}위`;
@@ -285,7 +287,7 @@ async function openTeam(t){
         +`<span class="on"><b>${esc(nm(o))}</b><em>${esc(recA((PO.rec||{})[o]))}${q.s&&q.s<=7?` · ${q.s}번 시드`:""}</em></span>`
         +`<span class="wp"><b>${p}%</b>${bar(p,r.col)}</span></li>`; }).join("")}</ol>`
     :`<div class="pending">남은 경기 없음</div>`;
-  poin.innerHTML=`<div class="pohd" style="--tc:${esc(r.col)}">${logo(t,"phl")}<div class="phn"><h3>${esc(nm(t))}</h3>`
+  poin.innerHTML=`<div class="pohd" style="--tc:${esc(r.col)}">${logo(t,"phl")}<div class="phn"><h3><a href="${teamPage(t)}">${esc(nm(t))}</a></h3>`
     +`<p>${esc(recA(r.r))} · ${esc(r.dk)} ${r.dp}위 · ${esc(where)}</p></div></div>`
     +`<dl class="ptls">${tile("플레이오프",r.p)}${tile("디비전 우승",r.d,["y","z","*"])}${tile("1번 시드",r.b,["z","*"])}${nx}</dl>`
     +`<div class="pobody"><div class="pohx" id="pohx"><div class="pending">불러오는 중…</div></div>`
