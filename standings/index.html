@@ -219,7 +219,8 @@ function drawDiv(){
 // ── 플레이오프 픽쳐 — 컨퍼런스마다 와일드카드 대진(1번 바이 · 2-7 · 3-6 · 4-5) · 진출권 1~7 카드 · 인 더 헌트
 // (8위 아래 플레이오프 확률 1% 이상) · 그 밖. 카드마다 다음 경기와 이기면/지면 확률(NFL.com 의 IF WIN · IF LOSE
 // 구성 참고, 2026-12-04 사용자 "디자인이 너무 안 이쁜데 … ESPN CBS YAHOO 등 참고"). 팀을 누르면 팝업.
-const PO=D.po||null, CL={e:"탈락",x:"진출 확정",y:"디비전 확정",z:"1번 시드 확정","*":"1번 시드 확정"};
+// ESPN clincher 글자 — x 진출 · y 와일드카드 · z 디비전 · * 디비전+부전승(1번 시드) · e 탈락(ESPN 설명 24~26시즌 대조).
+const PO=D.po||null, CL={e:"탈락",x:"진출 확정",y:"와일드카드 확정",z:"디비전 확정","*":"1번 시드 확정"};
 const recA=r=>r?rec(r[0],r[1],r[2]):"";
 const sure=(p,cl,need)=>need.includes(cl)&&p>=99.95;
 const pctTx=(p,cl,need)=>p==null?"—":cl==="e"?"0%":sure(p,cl,need||["x","y","z","*"])?"확정"
@@ -289,7 +290,7 @@ async function openTeam(t){
     :`<div class="pending">남은 경기 없음</div>`;
   poin.innerHTML=`<div class="pohd" style="--tc:${esc(r.col)}">${logo(t,"phl")}<div class="phn"><h3><a href="${teamPage(t)}">${esc(nm(t))}</a></h3>`
     +`<p>${esc(recA(r.r))} · ${esc(r.dk)} ${r.dp}위 · ${esc(where)}</p></div></div>`
-    +`<dl class="ptls">${tile("플레이오프",r.p)}${tile("디비전 우승",r.d,["y","z","*"])}${tile("1번 시드",r.b,["z","*"])}${nx}</dl>`
+    +`<dl class="ptls">${tile("플레이오프",r.p)}${tile("디비전 우승",r.d,["z","*"])}${tile("1번 시드",r.b,["*"])}${nx}</dl>`
     +`<div class="pobody"><div class="pohx" id="pohx"><div class="pending">불러오는 중…</div></div>`
     +`<section class="posc"><h4>남은 일정<small>이길 확률</small></h4>${sch}</section></div>`;
   pov.hidden=false; document.body.style.overflow="hidden";
