@@ -447,6 +447,21 @@ td.dif{font-weight:700}
  margin:0 0 .95em}
 .cbody code{background:var(--card);border-radius:4px;padding:1px 5px;font-size:13.5px}
 .cbody a{color:#7aa2f7}
+/* 팀 카드 칼럼(layout: playoff) — 카드 · 팝업은 플레이오프 픽쳐 모양 그대로 */
+.ctp{margin-bottom:18px}
+.posc .cbody{font-size:14.5px;line-height:1.7}
+.posc .cbody ul{list-style:none;margin:4px 0 0;display:flex;flex-direction:column;gap:6px}
+.posc .cbody li{margin:0;padding:10px 12px;border-radius:10px;background:#141c30;border:1px solid #1e2740}
+.ctun{padding:0 26px 28px}
+.ct2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.ctbox>h4{font-size:12px;font-weight:800;color:var(--dim);letter-spacing:.08em;margin:12px 0 8px}
+.ct2 .cbody{font-size:14px;line-height:1.6}
+.ct2 .cbody ul{list-style:none;margin:0;display:flex;flex-direction:column;gap:5px}
+.ct2 .cbody li{margin:0;padding:7px 12px;border-radius:9px;background:#141c30;border:1px solid #1e2740}
+.ctrev{max-width:860px;margin:14px auto 0;padding-top:8px;border-top:1px solid #243049}
+@media(max-width:1000px){.ct2{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(max-width:720px){.ctun{padding:0 14px 20px}.ct2 .mdt th,.ct2 .mdt td{padding:7px 6px;font-size:12px}
+  .ct2 .mdt td:first-child{white-space:normal}}
 .cback{display:inline-block;margin-top:22px;font-size:13.5px;font-weight:700;
  color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
 .cback:hover{color:var(--ink);border-bottom-color:var(--acc)}

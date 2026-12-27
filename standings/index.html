@@ -216,6 +216,7 @@ function drawDiv(){
     +`<div class="divgrid">`+c.divs.map(d=>divTable(d,rows,!!ea,D.rk[y])).join("")+`</div>`).join("");
 }
 
+
 // ── 플레이오프 픽쳐 — 컨퍼런스마다 와일드카드 대진(1번 바이 · 2-7 · 3-6 · 4-5) · 진출권 1~7 카드 · 인 더 헌트
 // (8위 아래 플레이오프 확률 1% 이상) · 그 밖. 카드마다 다음 경기와 이기면/지면 확률(NFL.com 의 IF WIN · IF LOSE
 // 구성 참고, 2026-12-04 사용자 "디자인이 너무 안 이쁜데 … ESPN CBS YAHOO 등 참고"). 팀을 누르면 팝업.
@@ -263,12 +264,6 @@ function confCol(c){
       +`${logo(r.t)}<b>${esc(r.t)}</b><em>${esc(recA(r.r))}</em>${r.cl==="e"?`<i class="pocl ce">탈락</i>`:""}</button>`).join("")}</div>`:"")
     +`</section>`;
 }
-function drawPO(y){
-  early.hidden=true; note.textContent="";
-  if(!PO||PO.y!==String(y)){ cnt.textContent=""; out.innerHTML=`<div class="pending">${esc(y)} 플레이오프 픽쳐 없음</div>`; return; }
-  cnt.textContent=`${PO.asof}주까지 · 시뮬레이션 ${PO.sims.toLocaleString()}회`;
-  out.innerHTML=`<div class="pogrid">${PO.conf.map(confCol).join("")}</div>`;
-}
 // 팝업 — 팀 색 머리 · 확률 타일(플레이오프 · 디비전 · 1번 시드 · 다음 경기) · 공격/수비 육각형(/team_hex.json,
 // 보드 기록 열과 같은 값) · 남은 일정(경기마다 이길 확률).
 let HEXP=null;
@@ -276,38 +271,49 @@ const hexData=()=>HEXP||(HEXP=fetch("/team_hex.json").then(r=>r.ok?r.json():null
 const pov=document.getElementById("pov"), poin=document.getElementById("poin");
 // 팀 이름 → 팀별 자료(보드)의 그 팀 · 이 시즌 · 로스터 탭. 약어는 보드와 같은 nflverse 쪽입니다.
 const teamPage=t=>`/teams/#team=${encodeURIComponent(t)}&season=${encodeURIComponent(PO.y)}&tab=roster`;
+// 오른쪽 칸 · 그 아래 — 순위 페이지는 남은 일정, 칼럼(COLUMN_TEAMS_JS)은 글로 갈아 끼웁니다.
+let poSide=(t,r)=>{
+  const R=PO.rem[t]||[];
+  return `<h4>남은 일정<small>이길 확률</small></h4>`+(R.length?`<ol class="posch">${R.map(([w,o,h,p])=>{ const q=poRow(o)||{};
+      return `<li><span class="w">${w}주</span><span class="ha">${h?"vs":"@"}</span>${logo(o)}`
+        +`<span class="on"><b>${esc(nm(o))}</b><em>${esc(recA((PO.rec||{})[o]))}${q.s&&q.s<=7?` · ${q.s}번 시드`:""}</em></span>`
+        +`<span class="wp"><b>${p}%</b>${bar(p,r.col)}</span></li>`; }).join("")}</ol>`
+    :`<div class="pending">남은 경기 없음</div>`);
+};
+let poUnder=()=>"", poShown=()=>{};
 async function openTeam(t){
   const r=poRow(t); if(!r) return;
   const where=r.s<=4?`${r.cf} ${r.s}번 시드`:r.s<=7?`${r.cf} ${r.s}번 시드 · 와일드카드`:r.cl==="e"?"탈락":`${r.cf} ${r.s}위`;
   const tile=(lb,p,need)=>`<div class="ptl"><dt>${lb}</dt><dd>${pctTx(p,r.cl,need)}</dd>${bar(p,r.col)}</div>`;
   const nx=r.nx?`<div class="ptl pnt"><dt>${r.nx[0]}주 ${r.nx[2]?"vs":"@"} ${esc(r.nx[1])}</dt><dd><span>이기면 <b>${pctTx(r.pw)}</b></span>`
     +`<span>지면 <b>${pctTx(r.pl)}</b></span></dd><small>이길 확률 ${r.nx[3]}%</small></div>`:"";
-  const R=PO.rem[t]||[];
-  const sch=R.length?`<ol class="posch">${R.map(([w,o,h,p])=>{ const q=poRow(o)||{};
-      return `<li><span class="w">${w}주</span><span class="ha">${h?"vs":"@"}</span>${logo(o)}`
-        +`<span class="on"><b>${esc(nm(o))}</b><em>${esc(recA((PO.rec||{})[o]))}${q.s&&q.s<=7?` · ${q.s}번 시드`:""}</em></span>`
-        +`<span class="wp"><b>${p}%</b>${bar(p,r.col)}</span></li>`; }).join("")}</ol>`
-    :`<div class="pending">남은 경기 없음</div>`;
   poin.innerHTML=`<div class="pohd" style="--tc:${esc(r.col)}">${logo(t,"phl")}<div class="phn"><h3><a href="${teamPage(t)}">${esc(nm(t))}</a></h3>`
     +`<p>${esc(recA(r.r))} · ${esc(r.dk)} ${r.dp}위 · ${esc(where)}</p></div></div>`
     +`<dl class="ptls">${tile("플레이오프",r.p)}${tile("디비전 우승",r.d,["z","*"])}${tile("1번 시드",r.b,["*"])}${nx}</dl>`
     +`<div class="pobody"><div class="pohx" id="pohx"><div class="pending">불러오는 중…</div></div>`
-    +`<section class="posc"><h4>남은 일정<small>이길 확률</small></h4>${sch}</section></div>`;
-  pov.hidden=false; document.body.style.overflow="hidden";
-  const H=await hexData();
-  if(pov.hidden) return;
-  const box=document.getElementById("pohx"), S=(((H||{}).s||{})[PO.y]||{})[t];
+    +`<section class="posc">${poSide(t,r)}</section></div>${poUnder(t,r)}`;
+  pov.hidden=false; document.body.style.overflow="hidden"; pov.firstElementChild.scrollTop=0; poShown(t);
+  const box=document.getElementById("pohx"), H=await hexData();
+  if(!box.isConnected) return;                         // 그새 닫았거나 다른 팀을 열었음
+  const S=(((H||{}).s||{})[PO.y]||{})[t];
   if(!S){ box.innerHTML=`<div class="pending">육각형 자료 없음</div>`; return; }
   const B=(((H.b||{})[PO.y]||{})[t])||{};
   const one=(side,lb)=>S[side]?`<section><h4>${lb}</h4>${hexBox(H.ax[side],[{c:r.col,ab:t,ax:S[side]}],
       {aria:`${t} ${lb}`,fl:15},i=>((B[side]||[])[i]||[]).map(x=>[x[0],[[x[1],x[2],!!x[3]]]]))}</section>`:"";
   box.innerHTML=one("offense","공격")+one("defense","수비");
 }
-function closeTeam(){ pov.hidden=true; document.body.style.overflow=""; }
+function closeTeam(){ pov.hidden=true; document.body.style.overflow=""; poin.innerHTML=""; poShown(""); }  // 비워서 영상도 멈춥니다
 out.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-t]"); if(b) openTeam(b.dataset.t); });
 pov.addEventListener("click",e=>{ if(e.target===pov||e.target.closest("#poX")) closeTeam(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!pov.hidden&&!document.querySelector(".hxpop:not([hidden])")) closeTeam(); });
 
+
+function drawPO(y){
+  early.hidden=true; note.textContent="";
+  if(!PO||PO.y!==String(y)){ cnt.textContent=""; out.innerHTML=`<div class="pending">${esc(y)} 플레이오프 픽쳐 없음</div>`; return; }
+  cnt.textContent=`${PO.asof}주까지 · 시뮬레이션 ${PO.sims.toLocaleString()}회`;
+  out.innerHTML=`<div class="pogrid">${PO.conf.map(confCol).join("")}</div>`;
+}
 // 탭 — 디비전별 순위 · 플레이오프 픽쳐. #playoff 로 바로 열 수 있습니다.
 const tabs=document.getElementById("tabs"), sub=document.getElementById("sub");
 let view=location.hash==="#playoff"?"po":"div";
